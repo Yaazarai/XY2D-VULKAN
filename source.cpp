@@ -78,7 +78,7 @@ void xy2d_window_init() {
 	phantom_surface = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_BGRA32);
 	SDL_DestroySurface(surface);
 	
-	present_sprite = xy2d_sprite_create({0.0, 0.0, IMAGE_LENGTH, IMAGE_LENGTH});
+	present_sprite = xy2d_sprite_create({0.0, 0.0, IMAGE_LENGTH, IMAGE_LENGTH}, { 0.25, 0.25, 0.5, 0.5 });
 	xy2d_sprite_size(present_sprite, {IMAGE_LENGTH, IMAGE_LENGTH});
 	xy2d_sprite_origin(present_sprite, glm::vec2(IMAGE_LENGTH*0.5, IMAGE_LENGTH*0.5));
 	xy2d_sprite_rotate(present_sprite, glm::radians(45.0));
