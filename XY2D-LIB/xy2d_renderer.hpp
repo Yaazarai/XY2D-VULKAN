@@ -104,12 +104,9 @@
 		renderer.frameTimeStamps = xy2d_cmdbuffer_timestamps_query(cmdbuffer);
 		vkResetQueryPool(renderer.vkdevice->logical, renderer.timestampQueryPool, 0, XY2D_TIMESTAMPS_COUNT);
 		
-		// Hot Reloading Shaders is handled by user as the user owns the shader objects.
-		// If the user triggers a Hot Reload stop rendering, shader objects are invalid.
 		if (renderer.forceHotReload == VK_SUCCESS) {
-			renderer.forceHotReload = VK_SUBOPTIMAL_KHR;
-			vkResetCommandBuffer(renderer.commandBuffers[renderer.swapChainAcquiredIndex], 0U);
 			xy2d_invoker_invoke<>(renderer.hotReloadEvent);
+			renderer.forceHotReload = VK_SUBOPTIMAL_KHR;
 			return xy2d_renderer_swapchain(renderer);
 		}
 		
