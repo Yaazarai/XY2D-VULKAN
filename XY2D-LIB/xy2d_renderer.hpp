@@ -6,6 +6,7 @@
 	struct xy2d_renderer {
 		xy2d_device* vkdevice = VK_NULL_HANDLE;
 		xy2d_invoker<xy2d_cmdbuffer&, xy2d_gpualloc&> renderEvent = {};
+		xy2d_invoker<> hotReloadEvent = {};
 		
 		std::vector<xy2d_gpualloc> swapChainImages = std::vector<xy2d_gpualloc>(XY2D_BUFFERED_IMAGES);
 		VkSwapchainKHR swapChain = VK_NULL_HANDLE;
@@ -23,6 +24,7 @@
 		VkSurfaceFormatKHR presentFormat = { VK_FORMAT_B8G8R8A8_SRGB, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR };
 		VkSurfaceCapabilitiesKHR capabilities = {};
 		VkResult initialized = VK_ERROR_INITIALIZATION_FAILED;
+		VkResult forceHotReload = VK_ERROR_INITIALIZATION_FAILED;
 	};
 	
 	void xy2d_renderer_destroy(xy2d_renderer& renderer) {
@@ -88,7 +90,6 @@
 		vkWaitForFences(renderer.vkdevice->logical, 1U, &renderer.swapChainAcquired, VK_TRUE, UINT64_MAX);
 		vkResetFences(renderer.vkdevice->logical, 1U, &renderer.swapChainAcquired);
 			vkResetCommandBuffer(renderer.commandBuffers[renderer.swapChainAcquiredIndex], 0U);
-			
 			VkCommandBufferBeginInfo commandBufferBeginInfo = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT };
 			vkBeginCommandBuffer(renderer.commandBuffers[renderer.swapChainAcquiredIndex], &commandBufferBeginInfo);
 				xy2d_cmdbuffer cmdbuffer = { .vkdevice = renderer.vkdevice, .cmdbuffer = renderer.commandBuffers[renderer.swapChainAcquiredIndex], .timestampQueryPool = renderer.timestampQueryPool };
@@ -102,6 +103,15 @@
 		
 		renderer.frameTimeStamps = xy2d_cmdbuffer_timestamps_query(cmdbuffer);
 		vkResetQueryPool(renderer.vkdevice->logical, renderer.timestampQueryPool, 0, XY2D_TIMESTAMPS_COUNT);
+		
+		// Hot Reloading Shaders is handled by user as the user owns the shader objects.
+		// If the user triggers a Hot Reload stop rendering, shader objects are invalid.
+		if (renderer.forceHotReload == VK_SUCCESS) {
+			renderer.forceHotReload = VK_SUBOPTIMAL_KHR;
+			vkResetCommandBuffer(renderer.commandBuffers[renderer.swapChainAcquiredIndex], 0U);
+			xy2d_invoker_invoke<>(renderer.hotReloadEvent);
+			return xy2d_renderer_swapchain(renderer);
+		}
 		
 		VkCommandBufferSubmitInfo cmdBufferSubmitInfo = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, .commandBuffer = renderer.commandBuffers[renderer.swapChainAcquiredIndex] };
 		VkSemaphoreSubmitInfo signalSemaphoreInfo = { .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, .semaphore = renderer.swapChainPresented[renderer.swapChainAcquiredIndex] };
