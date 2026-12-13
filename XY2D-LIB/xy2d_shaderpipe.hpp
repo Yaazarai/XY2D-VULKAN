@@ -97,4 +97,26 @@
 			shaderpipe.uniformBuffer = xy2d_gpualloc_create(vkdevice, XY2D_GPUALLOC_TYPE::UNIFORM, { uniformBufferSize, 0U });
 		return shaderpipe;
 	}
+	
+	xy2d_shaderpipe xy2d_shaderpipe_hotreload(xy2d_shaderpipe pipeline) {
+		std::vector<xy2d_shader> sources;
+		sources.reserve(pipeline.shaderSources.size());
+		
+		for(xy2d_shader shader : pipeline.shaderSources)
+			sources.push_back(xy2d_shader_create(shader.filePath, shader.shaderStage, shader.uniforms));
+		
+		uint32_t stageBufferLength = pipeline.stagingBuffer.length.width;
+		uint32_t vertexBufferLength = pipeline.vertexBuffer.length.width;
+		uint32_t uniformBufferLength = pipeline.uniformBuffer.length.width;
+		xy2d_shaderpipe hotreload_pipeline = xy2d_shaderpipe_create(*pipeline.vkdevice, sources, stageBufferLength, vertexBufferLength, uniformBufferLength);
+		
+		for(VkShaderEXT shaderObject : hotreload_pipeline.shaderObjects)
+			if (shaderObject == VK_NULL_HANDLE) {
+				xy2d_shaderpipe_destroy(hotreload_pipeline);
+				return pipeline;
+			}
+		
+		xy2d_shaderpipe_destroy(pipeline);
+		return hotreload_pipeline;
+	}
 #endif

@@ -31,14 +31,7 @@ void xy2d_window_quit(void* appstate, SDL_AppResult result) {
 }
 
 void HotReloadEvent() {
-	uint32_t stageBufferSize = IMAGE_LENGTH*IMAGE_LENGTH*128U;
-	uint32_t vertexBufferSize = static_cast<uint32_t>(xy2d_sprite_sizeof()) * 4U;
-	uint32_t uniformBufferSize = sizeof(xy2d_camera);
-	
-	xy2d_shaderpipe_destroy(pipeline_present);
-	vertex_shader = xy2d_shader_create(VERT, XY2D_SHADER_STAGE::VERTEX, { XY2D_SHADER_UNIFORM::UBO });
-	fragment_shader = xy2d_shader_create(FRAG, XY2D_SHADER_STAGE::FRAGMENT, { XY2D_SHADER_UNIFORM::SAMPLER });
-	pipeline_present = xy2d_shaderpipe_create(vkdevice, { vertex_shader, fragment_shader }, stageBufferSize, vertexBufferSize, uniformBufferSize);
+	pipeline_present = xy2d_shaderpipe_hotreload(pipeline_present);
 	forceHotReload.store(false, std::memory_order_relaxed);
 }
 
