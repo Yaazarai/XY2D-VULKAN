@@ -3,7 +3,7 @@
 #define __XY2D_subpasses
 	#include "..\XY2D-LIB\xy2d_engine.hpp"
 	
-	void xy2d_renderpass(xy2d_cmdbuffer& cmdbuffer, xy2d_shaderpipe& pipeline, glm::ivec4 renderArea, std::vector<xy2d_gpualloc*> imageTargets, std::vector<xy2d_gpualloc*> uniforms, std::vector<glm::ivec3> drawCalls) {
+	void xy2d_renderpass(xy2d_cmdbuffer& cmdbuffer, xy2d_shaderpipe& pipeline, glm::ivec4 renderArea, std::vector<xy2d_gpualloc*> imageTargets, std::vector<xy2d_gpualloc*> uniforms, std::vector<glm::ivec3> drawCalls, glm::ivec4 xywh = { 0U, 0U, 0U, 0U }, xy2d_renderstate renderState = xy2d_renderstate()) {
 		std::vector<xy2d_gpualloc*> imageBarriers;
 		for(xy2d_gpualloc* un : uniforms)
 			if (un->type == XY2D_GPUALLOC_TYPE::ATTACHEMENT || un->type == XY2D_GPUALLOC_TYPE::SWAPCHAIN || un->type == XY2D_GPUALLOC_TYPE::STORAGE)
@@ -11,7 +11,7 @@
 		
 		xy2d_cmdbuffer_timestamps_inject(cmdbuffer);
 		xy2d_cmdbuffer_barrier(cmdbuffer, XY2D_PIPELINESTAGES::REMDER, XY2D_ACCESSSTAGES::RENDER, imageBarriers);
-		xy2d_render_begin(cmdbuffer, pipeline, imageTargets);
+		xy2d_render_begin(cmdbuffer, pipeline, imageTargets, xywh, renderState);
 		xy2d_shader_bind_uniforms(cmdbuffer, pipeline, uniforms);
 		xy2d_render_bind_vertex_buffer(cmdbuffer, pipeline.vertexBuffer);
 			for(glm::ivec3 draw : drawCalls)
